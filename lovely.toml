@@ -19,6 +19,34 @@ end
 [[patches]]
 [patches.pattern]
 target = "functions/state_events.lua"
+pattern = "G.FUNCS.draw_from_play_to_discard()"
+position = "before"
+match_indent = true
+payload = '''
+local foresight_cats = SMODS and SMODS.Mods and SMODS.Mods.ForesightCats
+if foresight_cats and foresight_cats.wait_for_retrieval and foresight_cats.wait_for_retrieval() then
+    return false
+end
+'''
+
+[[patches]]
+[patches.pattern]
+target = "functions/state_events.lua"
+pattern = "draw_card(G.play,G.discard, it*100/play_count,'down', false, v)"
+position = "at"
+match_indent = true
+payload = '''
+if v.fcat_return_to_hand then
+    v.fcat_return_to_hand = nil
+    draw_card(G.play, G.hand, it*100/play_count, 'up', true, v)
+else
+    draw_card(G.play,G.discard, it*100/play_count,'down', false, v)
+end
+'''
+
+[[patches]]
+[patches.pattern]
+target = "functions/state_events.lua"
 pattern = "G.deck:shuffle('nr'..G.GAME.round_resets.ante)"
 position = "after"
 match_indent = true

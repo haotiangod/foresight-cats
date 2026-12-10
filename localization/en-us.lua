@@ -29,6 +29,14 @@ return {
                 'After defeating a Blind, choose up',
                 'to {C:attention}2{} cards remaining in hand',
                 'to draw first next Blind'
+            }},
+            j_fcat_hunt = {name = 'Hunt', text = {
+                'After defeating a Blind, upgrade',
+                'the last {C:attention}poker hand{} played'
+            }},
+            j_fcat_retrieval = {name = 'Retrieval', text = {
+                'After each played hand, you may',
+                'return {C:attention}1{} played card to your hand'
             }}
         },
         Voucher = {
@@ -46,6 +54,8 @@ return {
             k_fcat_face_down = 'Face-down card',
             k_fcat_spirit_title = 'Spirit Cat',
             k_fcat_spirit_hint = 'Choose up to 2 cards to draw first next Blind, in selection order.',
+            k_fcat_retrieval_title = 'Retrieval',
+            k_fcat_retrieval_hint = 'Choose 1 card to return to your hand, or confirm to skip.',
             k_fcat_confirm = 'Confirm'
         },
         v_dictionary = {fcat_card_name = '#1# of #2#'}

@@ -23,11 +23,15 @@ local function chip_vars(self, info_queue, card)
     return {vars = {extra.gain, extra.chips}}
 end
 
+local black_cat_gain = 25
+
 SMODS.Joker{
     key = 'black_cat', atlas = 'jokers', pos = {x = 1, y = 0},
     rarity = 2, cost = 6, blueprint_compat = true,
-    config = {extra = {gain = 10, chips = 0}},
-    loc_vars = chip_vars,
+    config = {extra = {chips = 0}},
+    loc_vars = function(self, info_queue, card)
+        return {vars = {black_cat_gain, card.ability.extra.chips}}
+    end,
     calculate = function(self, card, context)
         local extra = card.ability.extra
         if card.debuff then return end
@@ -43,7 +47,7 @@ SMODS.Joker{
             elseif context.after and card.fcat_lucky then
                 local gain = 0
                 for _, triggered in pairs(card.fcat_lucky) do
-                    if not triggered then gain = gain + extra.gain end
+                    if not triggered then gain = gain + black_cat_gain end
                 end
                 card.fcat_lucky = nil
                 if gain > 0 then
@@ -160,4 +164,23 @@ SMODS.Joker{
 SMODS.Joker{
     key = 'spirit_cat', atlas = 'jokers', pos = {x = 6, y = 0},
     rarity = 3, cost = 8, blueprint_compat = false
+}
+
+SMODS.Joker{
+    key = 'hunt', atlas = 'jokers', pos = {x = 7, y = 0},
+    rarity = 3, cost = 8, blueprint_compat = false,
+    calculate = function(self, card, context)
+        if context.end_of_round and context.main_eval and context.game_over == false
+            and not card.debuff and not context.blueprint and not context.retrigger_joker then
+            local hand = G.GAME.last_hand_played
+            if hand and G.GAME.hands[hand] then
+                return {level_up = 1, level_up_hand = hand}
+            end
+        end
+    end
+}
+
+SMODS.Joker{
+    key = 'retrieval', atlas = 'jokers', pos = {x = 8, y = 0},
+    rarity = 2, cost = 6, blueprint_compat = false
 }

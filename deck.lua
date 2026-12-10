@@ -1,15 +1,13 @@
 local mod = ...
 
-local function active_jokers()
-    local revelation, spirit = 0, false
+local function count_active_jokers(key)
+    local count = 0
     for _, joker in ipairs(G.jokers and G.jokers.cards or {}) do
-        local key = joker.config.center.key
-        if not joker.debuff and not joker.getting_sliced then
-            if key == 'j_fcat_revelation' then revelation = revelation + 1 end
-            if key == 'j_fcat_spirit_cat' then spirit = true end
+        if joker.config.center.key == key and not joker.debuff and not joker.getting_sliced then
+            count = count + 1
         end
     end
-    return revelation, spirit
+    return count
 end
 
 local function card_name(card)
@@ -33,7 +31,7 @@ local preview_box, preview_deck
 local function update_preview(game)
     local text = ''
     if game.STAGE == game.STAGES.RUN and game.STATE == game.STATES.SELECTING_HAND and game.deck then
-        local count = active_jokers()
+        local count = count_active_jokers('j_fcat_revelation')
         local used = game.GAME.used_vouchers or {}
         local back = game.GAME.selected_back
         if used.v_fcat_prophecy then count = count + 1 end
@@ -134,7 +132,13 @@ G.FUNCS.fcat_choose_card = function(e)
     if item.order then
         table.remove(pending.chosen, item.order)
         item.order, item.caption = nil, item.name
-    elseif #pending.chosen < 2 then
+    elseif pending.limit == 1 then
+        if pending.chosen[1] then
+            local previous = pending.chosen[1]
+            previous.order, previous.caption = nil, previous.name
+        end
+        pending.chosen[1] = item
+    elseif #pending.chosen < pending.limit then
         pending.chosen[#pending.chosen + 1] = item
     end
     for order, chosen in ipairs(pending.chosen) do
@@ -146,28 +150,29 @@ end
 G.FUNCS.fcat_confirm_selection = function()
     local pending = mod.selection
     if not pending or pending.run ~= G.GAME then return end
-    local ids = {}
-    for _, item in ipairs(pending.chosen) do ids[#ids + 1] = item.id end
-    G.GAME.fcat_deck_selection = ids
-    G.GAME.current_round.fcat_selection_done = true
+    if pending.limit == 1 then
+        local chosen = pending.chosen[1]
+        if chosen then chosen.card.fcat_return_to_hand = true end
+        G.GAME.fcat_retrieval_hand = G.GAME.hands_played
+    else
+        local ids = {}
+        for _, item in ipairs(pending.chosen) do ids[#ids + 1] = item.id end
+        G.GAME.fcat_deck_selection = ids
+        G.GAME.current_round.fcat_selection_done = true
+    end
     mod.selection = nil
     G.FUNCS.exit_overlay_menu()
 end
 
-function mod.wait_for_selection()
-    local game = G.GAME
-    if not game.blind or game.chips < game.blind.chips or game.current_round.fcat_selection_done
-        or #G.hand.cards == 0 then return false end
-    local _, spirit = active_jokers()
-    if not spirit then return false end
+local function open_picker(area, limit, title, hint)
     if G.OVERLAY_MENU then return true end
 
-    local selection = {run = game, cards = {}, chosen = {}, page = 1}
-    for index, card in ipairs(G.hand.cards) do
-        if card.playing_card then
+    local selection = {run = G.GAME, cards = {}, chosen = {}, page = 1, limit = limit}
+    for index, card in ipairs(area.cards) do
+        if card.playing_card and not (card.destroyed or card.shattered or card.getting_sliced) then
             local name = card.facing == 'back' and localize('k_fcat_face_down') or card_name(card)
             name = '(' .. index .. ') ' .. name
-            selection.cards[#selection.cards + 1] = {id = card.playing_card, name = name, caption = name}
+            selection.cards[#selection.cards + 1] = {card = card, id = card.playing_card, name = name, caption = name}
         end
     end
     if #selection.cards == 0 then return false end
@@ -179,10 +184,10 @@ function mod.wait_for_selection()
             back_label = localize('k_fcat_confirm'), back_func = 'fcat_confirm_selection',
             contents = {
                 {n = G.UIT.R, config = {align = 'cm', padding = 0.12}, nodes = {
-                    label{text = localize('k_fcat_spirit_title'), scale = 0.58}
+                    label{text = localize(title), scale = 0.58}
                 }},
                 {n = G.UIT.R, config = {align = 'cm', padding = 0.08}, nodes = {
-                    label{text = localize('k_fcat_spirit_hint')}
+                    label{text = localize(hint)}
                 }},
                 {n = G.UIT.R, config = {align = 'cm'}, nodes = {
                     {n = G.UIT.O, config = {id = 'fcat_picker_page',
@@ -192,6 +197,23 @@ function mod.wait_for_selection()
         }
     }
     return true
+end
+
+function mod.wait_for_selection()
+    local game = G.GAME
+    if not game.blind or game.chips < game.blind.chips or game.current_round.fcat_selection_done
+        or #G.hand.cards == 0 or count_active_jokers('j_fcat_spirit_cat') == 0 then
+        return false
+    end
+    return open_picker(G.hand, 2, 'k_fcat_spirit_title', 'k_fcat_spirit_hint')
+end
+
+function mod.wait_for_retrieval()
+    if G.GAME.fcat_retrieval_hand == G.GAME.hands_played or #G.play.cards == 0
+        or count_active_jokers('j_fcat_retrieval') == 0 then
+        return false
+    end
+    return open_picker(G.play, 1, 'k_fcat_retrieval_title', 'k_fcat_retrieval_hint')
 end
 
 function mod.apply_selection()
