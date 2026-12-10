@@ -22,11 +22,15 @@ return {
             j_fcat_retrieval = {name = '折返', text = {'每次出牌结算后，可以将', '{C:attention}1{}张打出的牌拿回手中'}}
         },
         Voucher = {
-            v_fcat_prophecy = {name = '预言', text = {'在牌堆上方额外显示', '接下来要抽的{C:attention}1{}张牌'}},
-            v_fcat_prophet = {name = '先知', text = {'在牌堆上方额外显示', '接下来要抽的{C:attention}1{}张牌'}}
+            v_fcat_prophecy = {name = '预言', text = {'在牌堆上方额外显示', '接下来要抽的{C:attention}2{}张牌'}},
+            v_fcat_prophet = {name = '先知', text = {'在牌堆上方额外显示', '接下来要抽的{C:attention}2{}张牌'}}
         },
         Back = {
-            b_fcat_omniscient = {name = '通晓牌组', text = {'在牌堆上方额外显示', '接下来要抽的{C:attention}1{}张牌'}}
+            b_fcat_omniscient = {name = '通晓牌组', text = {
+                '预见接下来要抽的{C:attention}1{}张牌',
+                '每次出牌结算后，可以将',
+                '{C:attention}1{}张打出的牌拿回手中'
+            }}
         }
     },
     misc = {

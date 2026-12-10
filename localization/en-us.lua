@@ -40,11 +40,15 @@ return {
             }}
         },
         Voucher = {
-            v_fcat_prophecy = {name = 'Prophecy', text = {'Reveal {C:attention}1{} more upcoming', 'card above the deck'}},
-            v_fcat_prophet = {name = 'Prophet', text = {'Reveal {C:attention}1{} more upcoming', 'card above the deck'}}
+            v_fcat_prophecy = {name = 'Prophecy', text = {'Reveal {C:attention}2{} more upcoming', 'cards above the deck'}},
+            v_fcat_prophet = {name = 'Prophet', text = {'Reveal {C:attention}2{} more upcoming', 'cards above the deck'}}
         },
         Back = {
-            b_fcat_omniscient = {name = 'Omniscient Deck', text = {'Reveal {C:attention}1{} more upcoming', 'card above the deck'}}
+            b_fcat_omniscient = {name = 'Omniscient Deck', text = {
+                'Reveal the next {C:attention}1{} card',
+                'After each played hand, you may',
+                'return {C:attention}1{} played card to your hand'
+            }}
         }
     },
     misc = {

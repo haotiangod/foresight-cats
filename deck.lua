@@ -10,6 +10,11 @@ local function count_active_jokers(key)
     return count
 end
 
+local function has_omniscient_deck()
+    local back = G.GAME.selected_back
+    return back and back.effect and back.effect.center and back.effect.center.key == 'b_fcat_omniscient'
+end
+
 local function card_name(card)
     local center = card.config.center
     if SMODS.has_no_rank(card) then
@@ -33,10 +38,9 @@ local function update_preview(game)
     if game.STAGE == game.STAGES.RUN and game.STATE == game.STATES.SELECTING_HAND and game.deck then
         local count = count_active_jokers('j_fcat_revelation')
         local used = game.GAME.used_vouchers or {}
-        local back = game.GAME.selected_back
-        if used.v_fcat_prophecy then count = count + 1 end
-        if used.v_fcat_prophet then count = count + 1 end
-        if back and back.effect.center.key == 'b_fcat_omniscient' then count = count + 1 end
+        if used.v_fcat_prophecy then count = count + 2 end
+        if used.v_fcat_prophet then count = count + 2 end
+        if has_omniscient_deck() then count = count + 1 end
 
         local cards = game.deck.cards
         local names = {}
@@ -209,10 +213,8 @@ function mod.wait_for_selection()
 end
 
 function mod.wait_for_retrieval()
-    if G.GAME.fcat_retrieval_hand == G.GAME.hands_played or #G.play.cards == 0
-        or count_active_jokers('j_fcat_retrieval') == 0 then
-        return false
-    end
+    if G.GAME.fcat_retrieval_hand == G.GAME.hands_played or #G.play.cards == 0 then return false end
+    if not has_omniscient_deck() and count_active_jokers('j_fcat_retrieval') == 0 then return false end
     return open_picker(G.play, 1, 'k_fcat_retrieval_title', 'k_fcat_retrieval_hint')
 end
 
