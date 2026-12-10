@@ -1,0 +1,30 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 0
+
+[[patches]]
+[patches.pattern]
+target = "functions/state_events.lua"
+pattern = "local game_over = true"
+position = "before"
+match_indent = true
+payload = '''
+local foresight_cats = SMODS and SMODS.Mods and SMODS.Mods.ForesightCats
+if foresight_cats and foresight_cats.wait_for_selection and foresight_cats.wait_for_selection() then
+    return false
+end
+'''
+
+[[patches]]
+[patches.pattern]
+target = "functions/state_events.lua"
+pattern = "G.deck:shuffle('nr'..G.GAME.round_resets.ante)"
+position = "after"
+match_indent = true
+payload = '''
+local foresight_cats = SMODS and SMODS.Mods and SMODS.Mods.ForesightCats
+if foresight_cats and foresight_cats.apply_selection then
+    foresight_cats.apply_selection()
+end
+'''

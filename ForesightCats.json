@@ -1,0 +1,11 @@
+{
+  "id": "ForesightCats",
+  "name": "Foresight Cats",
+  "display_name": "Foresight Cats",
+  "author": ["Foresight Cats contributors"],
+  "description": "Stackable deck foresight and seven Jokers.",
+  "prefix": "fcat",
+  "main_file": "main.lua",
+  "version": "0.1.0",
+  "dependencies": ["Steamodded (>=26.1002.0)", "Lovely (>=0.10.0)"]
+}
