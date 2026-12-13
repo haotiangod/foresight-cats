@@ -6,6 +6,6 @@
   "description": "Stackable deck foresight and fifteen Jokers.",
   "prefix": "fcat",
   "main_file": "main.lua",
-  "version": "0.5.6",
+  "version": "0.5.7",
   "dependencies": ["Steamodded (>=26.1002.0)", "Lovely (>=0.10.0)"]
 }
