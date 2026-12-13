@@ -5,6 +5,16 @@ priority = 0
 
 [[patches]]
 [patches.pattern]
+target = "functions/button_callbacks.lua"
+pattern = "definition = G.UIDEF.deck_info("
+position = "at"
+match_indent = true
+payload = '''
+definition = ((SMODS and SMODS.Mods and SMODS.Mods.ForesightCats and SMODS.Mods.ForesightCats.deck_info) or G.UIDEF.deck_info)(
+'''
+
+[[patches]]
+[patches.pattern]
 target = "functions/state_events.lua"
 pattern = "local game_over = true"
 position = "before"
@@ -24,8 +34,24 @@ position = "before"
 match_indent = true
 payload = '''
 local foresight_cats = SMODS and SMODS.Mods and SMODS.Mods.ForesightCats
-if foresight_cats and foresight_cats.wait_for_retrieval and foresight_cats.wait_for_retrieval() then
+if foresight_cats and (
+    (foresight_cats.wait_for_eternity and foresight_cats.wait_for_eternity())
+    or (foresight_cats.wait_for_retrieval and foresight_cats.wait_for_retrieval())
+) then
     return false
+end
+'''
+
+[[patches]]
+[patches.pattern]
+target = "card.lua"
+pattern = "table.remove(G.playing_cards, k)"
+position = "after"
+match_indent = true
+payload = '''
+local foresight_cats = SMODS and SMODS.Mods and SMODS.Mods.ForesightCats
+if foresight_cats and foresight_cats.record_destroyed_card then
+    foresight_cats.record_destroyed_card(self)
 end
 '''
 

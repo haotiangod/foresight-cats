@@ -184,3 +184,112 @@ SMODS.Joker{
     key = 'retrieval', atlas = 'jokers', pos = {x = 8, y = 0},
     rarity = 2, cost = 6, blueprint_compat = false
 }
+
+SMODS.Joker{
+    key = 'seeker', atlas = 'jokers', pos = {x = 9, y = 0},
+    rarity = 2, cost = 6, blueprint_compat = false,
+    add_to_deck = function()
+        G.GAME.round_resets.discards = G.GAME.round_resets.discards - 1
+    end,
+    remove_from_deck = function()
+        G.GAME.round_resets.discards = G.GAME.round_resets.discards + 1
+    end
+}
+
+SMODS.Joker{
+    key = 'eternity', atlas = 'jokers', pos = {x = 10, y = 0},
+    rarity = 3, cost = 8, blueprint_compat = false,
+    loc_vars = function(self, info_queue)
+        info_queue[#info_queue + 1] = G.P_CENTERS.e_negative
+    end
+}
+
+SMODS.Joker{
+    key = 'rebirth', atlas = 'jokers', pos = {x = 11, y = 0},
+    rarity = 3, cost = 8, blueprint_compat = false,
+    loc_vars = function()
+        local total = mod.destroyed_total()
+        return {vars = {total, math.floor(total / 5)}}
+    end,
+    calculate = function(self, card, context)
+        if not (context.setting_blind and not card.debuff and not card.getting_sliced
+            and not context.blueprint and not context.retrigger_joker) then return end
+        local extra = math.floor(mod.destroyed_total() / 5)
+        if extra > 0 then ease_hands_played(extra, true) end
+    end
+}
+
+SMODS.Joker{
+    key = 'red_joker', atlas = 'jokers', pos = {x = 12, y = 0},
+    rarity = 1, cost = 6, blueprint_compat = true,
+    config = {extra = {gain = 1, mult = 0}},
+    loc_vars = function(self, info_queue, card)
+        local extra = card.ability.extra
+        return {vars = {extra.gain, extra.mult}}
+    end,
+    calculate = function(self, card, context)
+        if card.debuff then return end
+        local extra = card.ability.extra
+        if context.pre_discard and not context.hook and not context.blueprint and not context.retrigger_joker then
+            extra.mult = extra.mult + extra.gain
+            return {message = localize('k_upgrade_ex'), colour = G.C.MULT}
+        end
+        if context.joker_main and extra.mult > 0 then return {mult = extra.mult} end
+    end
+}
+
+local function curious_cat_xmult(card)
+    local types = 0
+    for _, hand in pairs(G.GAME and G.GAME.hands or {}) do
+        if (hand.played or 0) > 0 then types = types + 1 end
+    end
+    return 1 + types * card.ability.extra.gain
+end
+
+SMODS.Joker{
+    key = 'curious_cat', atlas = 'jokers', pos = {x = 13, y = 0},
+    rarity = 3, cost = 8, blueprint_compat = true,
+    config = {extra = {gain = 0.25}},
+    loc_vars = function(self, info_queue, card)
+        return {vars = {card.ability.extra.gain, curious_cat_xmult(card)}}
+    end,
+    calculate = function(self, card, context)
+        if context.joker_main and not card.debuff then
+            local xmult = curious_cat_xmult(card)
+            if xmult > 1 then return {xmult = xmult} end
+        end
+    end
+}
+
+local function has_scoring_club_and_diamond(scoring_hand)
+    local club_seen, diamond_seen = false, false
+    for _, scored in ipairs(scoring_hand) do
+        local club, diamond = scored:is_suit('Clubs'), scored:is_suit('Diamonds')
+        if (club and diamond_seen) or (diamond and club_seen) then return true end
+        club_seen = club_seen or club
+        diamond_seen = diamond_seen or diamond
+    end
+    return false
+end
+
+local pollinator_gain = 2
+SMODS.Joker{
+    key = 'pollinator', atlas = 'jokers', pos = {x = 14, y = 0},
+    rarity = 2, cost = 6, blueprint_compat = true,
+    config = {extra = {mult_bonus = 0}},
+    loc_vars = function(self, info_queue, card)
+        return {vars = {pollinator_gain, card.ability.extra.mult_bonus or 0}}
+    end,
+    calculate = function(self, card, context)
+        if card.debuff then return end
+        local extra = card.ability.extra
+        -- Version 0.5.5 stored the per-hand gain in extra.mult.
+        local bonus = extra.mult_bonus or 0
+        if context.before and not context.blueprint and not context.retrigger_joker
+            and has_scoring_club_and_diamond(context.scoring_hand) then
+            extra.mult_bonus = bonus + pollinator_gain
+            return {message = localize('k_upgrade_ex'), colour = G.C.MULT}
+        end
+        if context.joker_main and bonus > 0 then return {mult = bonus} end
+    end
+}
